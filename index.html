@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Despeja la X 🕵️</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#06060d;font-family:'Segoe UI',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem;}
+#g{width:100%;max-width:640px;display:flex;flex-direction:column;align-items:center;gap:.9rem;}
+.sc{display:none;width:100%;flex-direction:column;align-items:center;gap:.9rem;}
+.sc.on{display:flex;}
+.noir{background:#0a0a0f;border:1px solid #2a2a3a;border-radius:14px;padding:1.5rem;width:100%;position:relative;overflow:hidden;}
+.noir::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#b8a060,transparent);}
+.ttl{font-size:28px;font-weight:600;color:#e8d9b0;text-align:center;letter-spacing:3px;text-transform:uppercase;}
+.sub{font-size:13px;color:#7a7060;text-align:center;line-height:1.8;letter-spacing:.3px;}
+.btn{padding:10px 28px;border-radius:8px;border:1px solid #b8a060;background:transparent;color:#b8a060;font-size:13px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:all .2s;}
+.btn:hover{background:#b8a060;color:#0a0a0f;}
+.btn-muted{border-color:#2a2a3a;color:#5a5040;}
+.btn-muted:hover{background:#1a1a28;color:#7a7060;}
+.lvl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;}
+.lvl{padding:1rem;border-radius:10px;border:1px solid #2a2a3a;background:#0e0e18;cursor:pointer;text-align:center;transition:border-color .2s;}
+.lvl:hover{border-color:#b8a060;}
+.lvl-num{font-size:11px;color:#7a7060;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;}
+.lvl-name{font-size:14px;font-weight:600;color:#e8d9b0;}
+.lvl-sub{font-size:11px;color:#5a5040;margin-top:3px;}
+.topbar{display:flex;justify-content:space-between;align-items:center;width:100%;}
+.pts{font-size:12px;color:#b8a060;letter-spacing:1px;}
+.tmr{font-size:14px;color:#7a7060;font-weight:600;}
+.tmr.hot{color:#e74c3c;}
+.pbar{width:100%;height:3px;background:#1a1a28;border-radius:99px;}
+.pfill{height:3px;border-radius:99px;background:#b8a060;transition:width .4s;}
+.scene-img{width:100%;height:90px;border-radius:10px;background:#0e0e18;border:1px solid #2a2a3a;display:flex;align-items:center;justify-content:center;position:relative;}
+.clabel{font-size:10px;color:#5a5040;text-transform:uppercase;letter-spacing:2px;margin-bottom:4px;}
+.ctx{font-size:12px;color:#7a7060;text-align:center;margin-bottom:6px;}
+.eq{font-size:24px;font-weight:600;color:#e8d9b0;text-align:center;margin:10px 0;letter-spacing:1px;}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.opt{padding:11px;border-radius:8px;border:1px solid #2a2a3a;background:#0e0e18;color:#c8b890;font-size:13px;cursor:pointer;transition:all .15s;}
+.opt:hover:not(:disabled){border-color:#b8a060;color:#e8d9b0;}
+.opt.ok{border-color:#27ae60;background:#0a1f0e;color:#2ecc71;}
+.opt.bad{border-color:#c0392b;background:#1f0a0a;color:#e74c3c;}
+.opt:disabled{cursor:default;}
+.fb{font-size:12px;padding:7px 12px;border-radius:8px;text-align:center;margin-top:8px;}
+.fb.ok{background:#0a1f0e;color:#2ecc71;border:1px solid #27ae60;}
+.fb.bad{background:#1f0a0a;color:#e74c3c;border:1px solid #c0392b;}
+.clue-found{font-size:11px;color:#b8a060;margin-top:6px;padding:6px 10px;background:#14110a;border-radius:8px;border:1px solid #3a3020;}
+.bubble{background:#1a1a28;border:1px solid #2a2a3a;border-radius:12px;padding:8px 12px;font-size:12px;color:#c8b890;line-height:1.5;flex:1;font-style:italic;}
+.boss-hdr{font-size:11px;color:#e74c3c;letter-spacing:2px;text-transform:uppercase;text-align:center;}
+.boss-tmr{font-size:40px;font-weight:700;color:#e74c3c;text-align:center;}
+.boss-tmr.safe{color:#27ae60;}
+.boss-eq{font-size:26px;font-weight:600;color:#e8d9b0;text-align:center;margin:12px 0;}
+.res-score{font-size:52px;font-weight:700;color:#b8a060;text-align:center;}
+.stars{font-size:28px;letter-spacing:6px;text-align:center;}
+.star-on{color:#b8a060;}
+.star-off{color:#2a2a3a;}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+.chip{font-size:11px;padding:4px 10px;border-radius:99px;border:1px solid #2a2a3a;color:#5a5040;}
+.chip.hit{border-color:#b8a060;color:#b8a060;background:#14110a;}
+.ranking-table{width:100%;border-collapse:collapse;}
+.ranking-table th{font-size:10px;color:#5a5040;text-transform:uppercase;letter-spacing:1px;padding:6px 8px;border-bottom:1px solid #2a2a3a;text-align:left;}
+.ranking-table td{font-size:13px;color:#c8b890;padding:9px 8px;border-bottom:1px solid #1a1a28;}
+.rank-badge{display:inline-block;width:22px;height:22px;border-radius:50%;background:#1a1a28;border:1px solid #2a2a3a;font-size:11px;text-align:center;line-height:22px;color:#7a7060;}
+.rank-badge.gold{border-color:#b8a060;color:#b8a060;background:#14110a;}
+.rank-badge.silver{border-color:#8a8a8a;color:#aaa;}
+.rank-badge.bronze{border-color:#8a5c30;color:#b07040;}
+.name-inp{background:#0e0e18;border:1px solid #2a2a3a;color:#c8b890;border-radius:8px;padding:9px 14px;font-size:13px;width:200px;outline:none;}
+.name-inp:focus{border-color:#b8a060;}
+@keyframes walk{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.walking{animation:walk .5s ease-in-out infinite;display:inline-block;}
+.pulse{animation:pulse .8s ease-in-out infinite;display:inline-block;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+</style>
+</head>
+<body>
+<div id="g">
+
+<!-- INICIO -->
+<div class="sc on" id="s-home">
+  <div style="font-size:56px;text-align:center;" class="walking">🕵️</div>
+  <div class="ttl">Despeja la X</div>
+  <div class="sub">La ciudad duerme. Alguien robó las respuestas.<br>Solo un detective puede resolver los casos.</div>
+  <div class="btn-row">
+    <button class="btn" onclick="go('s-levels')">Iniciar caso</button>
+    <button class="btn btn-muted" onclick="go('s-ranking')">Ranking</button>
+  </div>
+</div>
+
+<!-- NIVELES -->
+<div class="sc" id="s-levels">
+  <div class="ttl" style="font-size:20px;">Expedientes</div>
+  <div class="sub">Cada partida genera ecuaciones diferentes. ¡Nunca se repite!</div>
+  <div class="lvl-grid">
+    <div class="lvl" onclick="startGame('easy')">
+      <div class="lvl-num">Caso I</div>
+      <div class="lvl-name">La escena</div>
+      <div class="lvl-sub">Nivel básico</div>
+    </div>
+    <div class="lvl" onclick="startGame('medium')">
+      <div class="lvl-num">Caso II</div>
+      <div class="lvl-name">El cómplice</div>
+      <div class="lvl-sub">Nivel medio</div>
+    </div>
+    <div class="lvl" onclick="startGame('hard')">
+      <div class="lvl-num">Caso III</div>
+      <div class="lvl-name">El ladrón</div>
+      <div class="lvl-sub">Nivel difícil</div>
+    </div>
+  </div>
+  <button class="btn btn-muted" onclick="go('s-home')">Volver</button>
+</div>
+
+<!-- TRANSICION -->
+<div class="sc" id="s-trans">
+  <div style="font-size:52px;text-align:center;" class="walking">🕵️</div>
+  <div class="sub" id="trans-msg">Llegando a la escena...</div>
+</div>
+
+<!-- JUEGO -->
+<div class="sc" id="s-game">
+  <div class="topbar">
+    <div class="pts" id="pts">pts: 0</div>
+    <div class="tmr" id="tmr">30s</div>
+  </div>
+  <div class="pbar"><div class="pfill" id="pfill" style="width:0%"></div></div>
+  <div class="scene-img" id="scene-img"></div>
+  <div class="noir">
+    <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;">
+      <div style="font-size:34px;" class="walking">🕵️</div>
+      <div class="bubble" id="det-says">Analizando pistas...</div>
+    </div>
+    <div class="clabel" id="clabel">Pista 1 de 3</div>
+    <div class="ctx" id="ctx"></div>
+    <div class="eq" id="eq"></div>
+    <div class="opts" id="opts"></div>
+    <div id="fb"></div>
+    <div id="clue-found" class="clue-found" style="display:none;"></div>
+  </div>
+  <button class="btn" id="nxt" style="display:none;" onclick="nextQ()">Siguiente pista →</button>
+</div>
+
+<!-- JEFE -->
+<div class="sc" id="s-boss">
+  <div class="topbar">
+    <div class="boss-hdr">Confrontacion final</div>
+    <div class="boss-tmr safe" id="btmr">60s</div>
+  </div>
+  <div style="font-size:48px;text-align:center;" id="boss-face" class="pulse">😤</div>
+  <div class="sub" id="boss-story" style="font-style:italic;"></div>
+  <div class="noir">
+    <div class="boss-hdr" style="margin-bottom:10px;">Ecuacion del sospechoso</div>
+    <div class="boss-eq" id="beq"></div>
+    <div class="opts" id="bopts"></div>
+    <div id="bfb"></div>
+  </div>
+</div>
+
+<!-- RESULTADO -->
+<div class="sc" id="s-result">
+  <div style="font-size:52px;text-align:center;" id="res-icon">🏆</div>
+  <div class="ttl" id="res-title" style="font-size:20px;"></div>
+  <div class="res-score" id="res-score"></div>
+  <div class="stars" id="res-stars"></div>
+  <div class="sub" id="res-msg"></div>
+  <div class="chips" id="res-chips"></div>
+  <div class="btn-row" style="margin-top:8px;">
+    <button class="btn" onclick="go('s-levels')">Otro caso</button>
+    <button class="btn btn-muted" onclick="go('s-ranking')">Ranking</button>
+  </div>
+  <div class="btn-row" style="margin-top:4px;">
+    <input class="name-inp" id="name-inp" placeholder="Tu nombre..."/>
+    <button class="btn" style="font-size:11px;" onclick="saveScore()">Guardar puntaje</button>
+  </div>
+</div>
+
+<!-- RANKING -->
+<div class="sc" id="s-ranking">
+  <div class="ttl" style="font-size:20px;">Ranking de detectives</div>
+  <div class="noir" style="padding:1rem;">
+    <table class="ranking-table">
+      <thead><tr><th>#</th><th>Detective</th><th>Nivel</th><th>Pts</th></tr></thead>
+      <tbody id="rank-body"></tbody>
+    </table>
+    <div id="rank-empty" style="text-align:center;padding:24px;font-size:12px;color:#5a5040;display:none;">Aun no hay detectives registrados.</div>
+  </div>
+  <button class="btn btn-muted" onclick="go('s-home')">Volver</button>
+</div>
+
+</div>
+
+<script>
+const BANK={
+  easy:{
+    qs:[
+      {ctx:'Resuelve:',eq:'2x + 3 = 7',opts:['x=1','x=2','x=3','x=5'],ans:1,clue:'El sospechoso mide 2 metros.'},
+      {ctx:'Resuelve:',eq:'3x − 6 = 9',opts:['x=3','x=4','x=5','x=6'],ans:2,clue:'Entró a las 5 AM.'},
+      {ctx:'Resuelve:',eq:'x + 8 = 15',opts:['x=5','x=6','x=7','x=8'],ans:2,clue:'Se llevó 7 objetos.'},
+      {ctx:'Resuelve:',eq:'4x = 20',opts:['x=4','x=5','x=6','x=7'],ans:1,clue:'Dejó 5 huellas.'},
+      {ctx:'Resuelve:',eq:'x − 3 = 10',opts:['x=11','x=12','x=13','x=14'],ans:2,clue:'Tardó 13 minutos.'},
+      {ctx:'Resuelve:',eq:'5x = 35',opts:['x=5','x=6','x=7','x=8'],ans:2,clue:'Hay 7 testigos.'},
+      {ctx:'Resuelve:',eq:'2x − 4 = 8',opts:['x=4','x=5','x=6','x=7'],ans:2,clue:'El código tiene 6 dígitos.'},
+      {ctx:'Resuelve:',eq:'x/3 = 4',opts:['x=10','x=11','x=12','x=14'],ans:2,clue:'El escondite está a 12 km.'},
+      {ctx:'Resuelve:',eq:'3x + 1 = 10',opts:['x=2','x=3','x=4','x=5'],ans:1,clue:'3 cómplices identificados.'},
+      {ctx:'Resuelve:',eq:'x/2 = 6',opts:['x=10','x=11','x=12','x=14'],ans:2,clue:'El robo duró 12 minutos.'}
+    ],
+    boss:[
+      {eq:'4(x + 2) = 24',opts:['x=3','x=4','x=5','x=6'],ans:1},
+      {eq:'2(3x − 1) = 16',opts:['x=2','x=3','x=4','x=5'],ans:1},
+      {eq:'3x + 2x = 25',opts:['x=4','x=5','x=6','x=7'],ans:1},
+      {eq:'6x − 4 = 14',opts:['x=2','x=3','x=4','x=5'],ans:1}
+    ],
+    scenes:['🏢','🔦','📋','🚪','🗂️','📸','🔍','🗝️','📱','⏰'],
+    says:['El guardia midió al sospechoso...','La cámara registró la hora...','El inventario no cuadra...','Hay rastros en la puerta...','Los archivos están alterados...','La foto revela algo...','Analicemos esta pista...','La llave no es del edificio...','El teléfono tiene mensajes...','El reloj estaba detenido...'],
+    storyIntro:'El guardia reportó movimiento sospechoso anoche. Descifra las pistas matemáticas.',
+    bossStory:'El sospechoso está acorralado. Resuelve esto para arrestarlo.'
+  },
+  medium:{
+    qs:[
+      {ctx:'Taxi: $5 base + $2/km. Total: $13',eq:'5 + 2x = 13',opts:['3km','4km','5km','6km'],ans:1,clue:'El taxi recorrió 4 km.'},
+      {ctx:'Ana tiene el doble de edad que Juan. Suman 36.',eq:'x + 2x = 36',opts:['Ana=20','Ana=22','Ana=24','Ana=26'],ans:2,clue:'Ana tiene 24 años.'},
+      {ctx:'Código de la caja:',eq:'5x + 2 = 3x + 10',opts:['x=3','x=4','x=5','x=6'],ans:1,clue:'El código era 4.'},
+      {ctx:'Un número más 15 es el doble del número menos 3.',eq:'x + 15 = 2x − 3',opts:['x=16','x=17','x=18','x=19'],ans:2,clue:'El número secreto es 18.'},
+      {ctx:'Tres veces un número menos 7 es 11.',eq:'3x − 7 = 11',opts:['x=5','x=6','x=7','x=8'],ans:1,clue:'El piso escondido es el 6.'},
+      {ctx:'El doble de un número más 4 es 18.',eq:'2x + 4 = 18',opts:['x=5','x=6','x=7','x=8'],ans:2,clue:'La contraseña tiene 7 caracteres.'},
+      {ctx:'Pedro tiene 3 veces la edad de Luis. Suman 40.',eq:'x + 3x = 40',opts:['Luis=8','Luis=9','Luis=10','Luis=11'],ans:2,clue:'Luis tiene 10 años, es testigo clave.'},
+      {ctx:'Un producto bajó $8 y ahora cuesta $27.',eq:'x − 8 = 27',opts:['x=33','x=34','x=35','x=36'],ans:2,clue:'El precio original era $35.'},
+      {ctx:'Resuelve:',eq:'4(x − 3) = 8',opts:['x=4','x=5','x=6','x=7'],ans:1,clue:'El sospechoso tiene 5 antecedentes.'},
+      {ctx:'Resuelve:',eq:'2x + 3x = 30',opts:['x=5','x=6','x=7','x=8'],ans:1,clue:'Se repartieron en 6 grupos.'}
+    ],
+    boss:[
+      {eq:'3(2x − 1) = 2x + 11',opts:['x=2','x=3','x=4','x=7'],ans:1},
+      {eq:'5x − 3 = 2x + 9',opts:['x=3','x=4','x=5','x=6'],ans:1},
+      {eq:'4(x + 1) = 2(x + 7)',opts:['x=4','x=5','x=6','x=7'],ans:2},
+      {eq:'7x − 2(x + 5) = 15',opts:['x=4','x=5','x=6','x=7'],ans:1}
+    ],
+    scenes:['🚕','👥','🔐','📍','🧾','🏘️','👦','🏷️','📂','🗃️'],
+    says:['El taxista recuerda el recorrido...','Los testigos hablan del cómplice...','El código de la caja fuerte...','Rastreamos su ubicación...','El recibo no cuadra...','El vecindario guarda secretos...','Un menor fue testigo...','La etiqueta está alterada...','El archivo tiene datos...','El registro fue manipulado...'],
+    storyIntro:'Las pistas llevan al cómplice. Cada ecuación descifra un mensaje que dejó sin querer.',
+    bossStory:'Encontramos al cómplice. Resuelve esto para obtener su dirección exacta.'
+  },
+  hard:{
+    qs:[
+      {ctx:'Distancia al escondite:',eq:'x/2 + 3 = 7',opts:['x=6','x=7','x=8','x=10'],ans:2,clue:'El escondite está a 8 km.'},
+      {ctx:'Objeto con 20% de aumento = $60:',eq:'1.2x = 60',opts:['$45','$48','$50','$52'],ans:2,clue:'Valía $50 originalmente.'},
+      {ctx:'Horas de planeación:',eq:'3(2x − 4) = 2(x + 6)',opts:['x=4','x=5','x=6','x=7'],ans:1,clue:'Planeó durante 5 horas.'},
+      {ctx:'Resuelve:',eq:'(x + 4)/3 = 5',opts:['x=10','x=11','x=12','x=13'],ans:0,clue:'El número de cuenta tiene 11 dígitos.'},
+      {ctx:'Resuelve:',eq:'2(x − 3) = 3(x − 5)',opts:['x=7','x=8','x=9','x=10'],ans:2,clue:'El sospechoso tiene 9 cómplices.'},
+      {ctx:'Resuelve:',eq:'5(x − 2) = 3x + 4',opts:['x=6','x=7','x=8','x=9'],ans:1,clue:'El código del vault es 7.'},
+      {ctx:'Resuelve:',eq:'(3x − 1)/2 = 7',opts:['x=4','x=5','x=6','x=7'],ans:1,clue:'5 cajas fueron robadas.'},
+      {ctx:'Resuelve:',eq:'4x − 2(x + 3) = 8',opts:['x=6','x=7','x=8','x=9'],ans:1,clue:'El ladrón tenía 7 llaves.'},
+      {ctx:'Resuelve:',eq:'3(x + 2) − x = 14',opts:['x=3','x=4','x=5','x=6'],ans:1,clue:'4 años planificó el robo.'},
+      {ctx:'Resuelve:',eq:'x/4 + x/2 = 9',opts:['x=10','x=11','x=12','x=13'],ans:2,clue:'Hay 12 evidencias en total.'}
+    ],
+    boss:[
+      {eq:'(2x + 6)/4 = x − 1',opts:['x=5','x=7','x=10','x=3'],ans:2},
+      {eq:'5(x − 1) = 2(x + 4)',opts:['x=13/3','x=4','x=5','x=6'],ans:0},
+      {eq:'(x/3) + (x/6) = 5',opts:['x=8','x=9','x=10','x=12'],ans:2},
+      {eq:'3x − (x + 4) = 2(x − 2)',opts:['x=0','x=1','x=2','Sin solución'],ans:0}
+    ],
+    scenes:['🗺️','💰','⏱️','🧩','🔬','📊','🗝️','📦','🔩','🧮'],
+    says:['El mapa muestra el escondite...','El valor del objeto robado...','El tiempo de planeación...','Las piezas del rompecabezas...','El análisis forense dice...','Los datos no mienten...','Esta llave abre algo...','Las cajas fueron movidas...','El mecanismo fue alterado...','Los números revelan todo...'],
+    storyIntro:'El ladrón principal. Dejó ecuaciones complejas para confundir a la policía. No a ti.',
+    bossStory:'El ladrón está en vivo. 60 segundos para resolver su trampa final y atraparlo.'
+  }
+};
+
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+function pick(a,n){return shuffle(a).slice(0,n);}
+function pickOne(a){return a[Math.floor(Math.random()*a.length)];}
+
+let ST={lvl:'easy',idx:0,score:0,tim:null,tl:30,btim:null,btl:60,clues:[],bossWon:false,gameQs:[],gameBoss:null};
+let ranking=[];
+try{ranking=JSON.parse(localStorage.getItem('noir_rank')||'[]');}catch(e){}
+
+function go(id){
+  document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  if(id==='s-ranking')renderRank();
+}
+
+function transition(msg,cb){
+  go('s-trans');
+  document.getElementById('trans-msg').textContent=msg;
+  setTimeout(cb,1100);
+}
+
+function startGame(lvl){
+  clearAll();
+  const d=BANK[lvl];
+  ST={lvl,idx:0,score:0,tim:null,tl:30,btim:null,btl:60,clues:[],bossWon:false,
+      gameQs:pick(d.qs,3),gameBoss:pickOne(d.boss)};
+  transition('Llegando a la escena del crimen...',()=>{go('s-game');loadQ();});
+}
+
+function loadQ(){
+  const d=BANK[ST.lvl];const q=ST.gameQs[ST.idx];const tot=ST.gameQs.length;
+  const si=d.qs.indexOf(q);const idx2=si>=0?si:ST.idx;
+  document.getElementById('clabel').textContent='Pista '+(ST.idx+1)+' de '+tot;
+  document.getElementById('ctx').textContent=q.ctx;
+  document.getElementById('eq').textContent=q.eq;
+  document.getElementById('det-says').textContent=d.says[idx2%d.says.length];
+  document.getElementById('pfill').style.width=(ST.idx/tot*100)+'%';
+  document.getElementById('pts').textContent='pts: '+ST.score;
+  document.getElementById('fb').innerHTML='';
+  document.getElementById('clue-found').style.display='none';
+  document.getElementById('nxt').style.display='none';
+  document.getElementById('scene-img').innerHTML=
+    '<div style="font-size:40px;">'+d.scenes[idx2%d.scenes.length]+'</div>'+
+    '<div style="position:absolute;bottom:6px;right:10px;font-size:10px;color:#3a3a5a;letter-spacing:1px;">EVIDENCIA '+(ST.idx+1)+'</div>';
+  const opts=document.getElementById('opts');opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=o;
+    b.onclick=()=>checkA(i);opts.appendChild(b);
+  });
+  startTmr();
+}
+
+function startTmr(){
+  clearInterval(ST.tim);ST.tl=30;updTmr();
+  ST.tim=setInterval(()=>{ST.tl--;updTmr();if(ST.tl<=0){clearInterval(ST.tim);timeUp();}},1000);
+}
+function updTmr(){
+  const el=document.getElementById('tmr');el.textContent=ST.tl+'s';
+  el.className='tmr'+(ST.tl<=10?' hot':'');
+}
+function timeUp(){
+  disOpts('opts');const q=ST.gameQs[ST.idx];
+  document.querySelectorAll('#opts .opt')[q.ans].classList.add('ok');
+  showFb('fb',false,'Tiempo agotado. Era: '+q.opts[q.ans]);
+  document.getElementById('nxt').style.display='block';
+}
+function checkA(i){
+  clearInterval(ST.tim);const q=ST.gameQs[ST.idx];disOpts('opts');
+  const bs=document.querySelectorAll('#opts .opt');
+  if(i===q.ans){
+    bs[i].classList.add('ok');const p=Math.max(10,ST.tl*3);ST.score+=p;
+    ST.clues.push(ST.idx);showFb('fb',true,'Correcto +'+p+' puntos');
+    const cf=document.getElementById('clue-found');cf.style.display='block';
+    cf.textContent='Pista encontrada: '+q.clue;
+  }else{
+    bs[i].classList.add('bad');bs[q.ans].classList.add('ok');
+    showFb('fb',false,'Incorrecto. Era: '+q.opts[q.ans]);
+  }
+  document.getElementById('pts').textContent='pts: '+ST.score;
+  document.getElementById('nxt').style.display='block';
+}
+function disOpts(id){document.querySelectorAll('#'+id+' .opt').forEach(b=>b.disabled=true);}
+function showFb(id,ok,msg){document.getElementById(id).innerHTML='<div class="fb '+(ok?'ok':'bad')+'">'+msg+'</div>';}
+function nextQ(){
+  ST.idx++;
+  if(ST.idx>=ST.gameQs.length){transition('El sospechoso está acorralado...',()=>startBoss());}
+  else{loadQ();}
+}
+function startBoss(){
+  clearAll();go('s-boss');const d=BANK[ST.lvl];const b=ST.gameBoss;
+  document.getElementById('boss-story').textContent=d.bossStory;
+  document.getElementById('beq').textContent=b.eq;
+  document.getElementById('bfb').innerHTML='';
+  const bo=document.getElementById('bopts');bo.innerHTML='';
+  b.opts.forEach((o,i)=>{
+    const btn=document.createElement('button');btn.className='opt';btn.textContent=o;
+    btn.onclick=()=>checkBoss(i);bo.appendChild(btn);
+  });
+  ST.btl=60;updBTmr();
+  ST.btim=setInterval(()=>{ST.btl--;updBTmr();if(ST.btl<=0){clearInterval(ST.btim);bossTimeUp();}},1000);
+}
+function updBTmr(){
+  const el=document.getElementById('btmr');el.textContent=ST.btl+'s';
+  el.className='boss-tmr'+(ST.btl>30?' safe':'');
+}
+function bossTimeUp(){
+  disOpts('bopts');const b=ST.gameBoss;
+  document.querySelectorAll('#bopts .opt')[b.ans].classList.add('ok');
+  showFb('bfb',false,'Tiempo agotado. Era: '+b.opts[b.ans]);
+  setTimeout(()=>showResult(false),2000);
+}
+function checkBoss(i){
+  clearInterval(ST.btim);const b=ST.gameBoss;disOpts('bopts');
+  const bs=document.querySelectorAll('#bopts .opt');
+  if(i===b.ans){
+    bs[i].classList.add('ok');const p=Math.max(20,ST.btl*4);ST.score+=p;
+    showFb('bfb',true,'Sospechoso atrapado +'+p+' bonus');
+    document.getElementById('boss-face').textContent='😰';ST.bossWon=true;
+    setTimeout(()=>transition('Caso cerrado. Regresando a la oficina...',()=>showResult(true)),1800);
+  }else{
+    bs[i].classList.add('bad');bs[b.ans].classList.add('ok');
+    showFb('bfb',false,'Fallaste. El sospechoso escapó.');
+    setTimeout(()=>showResult(false),2000);
+  }
+}
+function showResult(won){
+  go('s-result');
+  const lvlNames={easy:'Caso I',medium:'Caso II',hard:'Caso III'};
+  const max=ST.gameQs.length*90+240;const pct=ST.score/max;
+  document.getElementById('res-score').textContent=ST.score+' pts';
+  document.getElementById('res-icon').textContent=won?'🏆':'📁';
+  document.getElementById('res-title').textContent=won?'Sospechoso atrapado':'Caso sin resolver';
+  let stars=3,msg='Excelente detective. La ciudad está a salvo.';
+  if(!won){stars=2;msg='Resolviste las pistas pero el sospechoso escapó.';}
+  if(pct<0.4){stars=1;msg='El caso queda abierto. Practica y vuelve.';}
+  let s='';for(let i=0;i<3;i++)s+='<span class="'+(i<stars?'star-on':'star-off')+'">★</span>';
+  document.getElementById('res-stars').innerHTML=s;
+  document.getElementById('res-msg').textContent=msg;
+  const ch=document.getElementById('res-chips');ch.innerHTML='';
+  ST.gameQs.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='chip'+(ST.clues.includes(i)?' hit':'');
+    d.textContent=ST.clues.includes(i)?'Pista '+(i+1)+' hallada':'Pista '+(i+1)+' perdida';
+    ch.appendChild(d);
+  });
+}
+function saveScore(){
+  const name=document.getElementById('name-inp').value.trim();if(!name)return;
+  const lvlNames={easy:'Caso I',medium:'Caso II',hard:'Caso III'};
+  ranking.push({name,level:lvlNames[ST.lvl],score:ST.score,won:ST.bossWon});
+  ranking.sort((a,b)=>b.score-a.score);ranking=ranking.slice(0,10);
+  try{localStorage.setItem('noir_rank',JSON.stringify(ranking));}catch(e){}
+  document.getElementById('name-inp').value='';go('s-ranking');
+}
+function renderRank(){
+  const tb=document.getElementById('rank-body');const em=document.getElementById('rank-empty');
+  tb.innerHTML='';
+  if(!ranking.length){em.style.display='block';return;}
+  em.style.display='none';
+  ranking.forEach((r,i)=>{
+    const cls=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    tb.innerHTML+='<tr><td><span class="rank-badge '+cls+'">'+(i+1)+'</span></td>'+
+      '<td style="color:#e8d9b0;">'+r.name+'</td>'+
+      '<td style="color:#5a5040;font-size:11px;">'+r.level+'</td>'+
+      '<td style="color:#b8a060;font-weight:600;">'+r.score+'</td></tr>';
+  });
+}
+function clearAll(){clearInterval(ST.tim);clearInterval(ST.btim);}
+</script>
+</body>
+</html>
